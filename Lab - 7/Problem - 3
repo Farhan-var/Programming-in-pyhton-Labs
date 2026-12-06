@@ -1,0 +1,16 @@
+print(df.sort_values(by="average_score"))
+print(df.sort_values(
+    by="average_score",
+    ascending=False
+))
+print(df.nlargest(10, "average_score"))
+print("Average:", df["average_score"].mean())
+
+print("Median:", df["average_score"].median())
+print("Maximum:", df["average_score"].max())
+
+print("Minimum:", df["average_score"].min())
+print(df["gender"].value_counts())
+print(
+    df.groupby("division")["average_score"].mean()
+)
