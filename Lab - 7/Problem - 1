@@ -1,0 +1,19 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("bangladesh_student_performance.csv")
+print(df.head())
+print(df.head(10))
+print(df.shape)
+print(df.columns)
+print(df.dtypes)
+print(df.describe())
+numerical = ["age", "study_hours_per_day", "average_score"]
+
+categorical = ["gender", "division", "school_type"]
+
+print("Numerical attributes:")
+print(numerical)
+
+print("Categorical attributes:")
+print(categorical)
