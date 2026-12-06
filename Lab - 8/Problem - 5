@@ -1,0 +1,7 @@
+plt.hist(df["average_score"], bins=10)
+
+plt.title("Distribution of Average Scores")
+plt.xlabel("Average Score")
+plt.ylabel("Frequency")
+
+plt.show()
