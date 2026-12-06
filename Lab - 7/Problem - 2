@@ -1,0 +1,11 @@
+print(df["gender"])
+print(df["average_score"])
+print(df[["student_id", "gender", "average_score"]])
+print(df.loc[0:4, ["gender", "average_score"]])
+print(df.iloc[0:5, 0:4])
+print(df[df["average_score"] > 80])
+print(df[df["gender"] == "Female"])
+print(df[
+    (df["gender"] == "Female") &
+    (df["average_score"] > 80)
+])
