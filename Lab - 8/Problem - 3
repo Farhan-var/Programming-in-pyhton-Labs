@@ -1,0 +1,10 @@
+plt.scatter(
+    df["study_hours_per_day"],
+    df["average_score"]
+)
+
+plt.title("Study Hours vs Average Score")
+plt.xlabel("Study Hours Per Day")
+plt.ylabel("Average Score")
+
+plt.show()
