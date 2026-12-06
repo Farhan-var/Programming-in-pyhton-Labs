@@ -1,0 +1,14 @@
+division_count = df["division"].value_counts()
+
+plt.bar(
+    division_count.index,
+    division_count.values
+)
+
+plt.title("Students by Division")
+plt.xlabel("Division")
+plt.ylabel("Number of Students")
+
+plt.xticks(rotation=45)
+
+plt.show()
