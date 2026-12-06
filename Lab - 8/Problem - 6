@@ -1,0 +1,11 @@
+gender_count = df["gender"].value_counts()
+
+plt.pie(
+    gender_count.values,
+    labels=gender_count.index,
+    autopct="%1.1f%%"
+)
+
+plt.title("Gender Distribution")
+
+plt.show()
