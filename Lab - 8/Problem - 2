@@ -1,0 +1,9 @@
+yearly_score = df.groupby("academic_year")["average_score"].mean()
+
+plt.plot(yearly_score.index, yearly_score.values)
+
+plt.title("Average Student Score by Year")
+plt.xlabel("Academic Year")
+plt.ylabel("Average Score")
+
+plt.show()
