@@ -1,0 +1,15 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("bangladesh_student_performance.csv")
+print(df.head())
+
+df.info()
+
+print("Shape:", df.shape)
+
+print("Numerical attributes:")
+print(df.select_dtypes(include="number").columns)
+
+print("Categorical attributes:")
+print(df.select_dtypes(include="object").columns)
