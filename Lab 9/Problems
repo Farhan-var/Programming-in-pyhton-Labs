@@ -1,0 +1,179 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+
+from google.colab import files
+
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import OneHotEncoder
+from sklearn.tree import DecisionTreeClassifier, plot_tree
+from sklearn.metrics import (
+    accuracy_score,
+    classification_report,
+    confusion_matrix,
+    ConfusionMatrixDisplay
+)
+
+print("Libraries imported successfully!")
+
+uploaded = files.upload()
+file_name = next(iter(uploaded))
+
+df = pd.read_csv(file_name)
+
+print("Dataset loaded successfully!")
+print("Dataset shape:", df.shape)
+display(df.head())
+
+features = [
+    "class_level",
+    "age",
+    "gender",
+    "area_type",
+    "school_type",
+    "medium",
+    "family_income_level",
+    "parent_education",
+    "internet_access",
+    "study_hours_per_day",
+    "attendance_percentage",
+    "previous_year_gpa",
+    "coaching",
+    "extracurricular_activity",
+    "transport_mode",
+    "exam_attempt"
+]
+
+target = "performance_label"
+
+# Check that the expected columns exist
+required_columns = features + [target, "data_split"]
+missing_columns = [col for col in required_columns if col not in df.columns]
+
+if missing_columns:
+    raise ValueError(f"Missing required columns: {missing_columns}")
+
+X = df[features].copy()
+y = df[target].copy()
+
+print("Input features:", len(features))
+print("Target variable:", target)
+print("Target classes:", sorted(y.dropna().unique()))
+
+train_mask = df["data_split"].astype(str).str.lower().eq("train")
+test_mask = df["data_split"].astype(str).str.lower().eq("test")
+
+X_train = X.loc[train_mask]
+X_test = X.loc[test_mask]
+y_train = y.loc[train_mask]
+y_test = y.loc[test_mask]
+
+# Remove rows where the target is missing, if any
+train_valid = y_train.notna()
+test_valid = y_test.notna()
+
+X_train, y_train = X_train.loc[train_valid], y_train.loc[train_valid]
+X_test, y_test = X_test.loc[test_valid], y_test.loc[test_valid]
+
+if X_train.empty or X_test.empty:
+    raise ValueError("Training or testing set is empty. Check the data_split column.")
+
+print("Training records:", len(X_train))
+print("Testing records:", len(X_test))
+
+numeric_features = X_train.select_dtypes(include=["number"]).columns.tolist()
+categorical_features = X_train.select_dtypes(exclude=["number"]).columns.tolist()
+
+numeric_transformer = Pipeline(steps=[
+    ("imputer", SimpleImputer(strategy="median"))
+])
+
+categorical_transformer = Pipeline(steps=[
+    ("imputer", SimpleImputer(strategy="most_frequent")),
+    ("onehot", OneHotEncoder(handle_unknown="ignore"))
+])
+
+preprocessor = ColumnTransformer(transformers=[
+    ("num", numeric_transformer, numeric_features),
+    ("cat", categorical_transformer, categorical_features)
+])
+
+print("Numerical features:", numeric_features)
+print("Categorical features:", categorical_features)
+print("Preprocessing setup completed.")
+
+decision_tree_model = Pipeline(steps=[
+    ("preprocessor", preprocessor),
+    ("classifier", DecisionTreeClassifier(
+        criterion="gini",
+        max_depth=10,
+        random_state=42
+    ))
+])
+
+print("Decision Tree Classifier created successfully!")
+
+decision_tree_model.fit(X_train, y_train)
+
+print("Decision Tree model training completed!")
+
+y_pred = decision_tree_model.predict(X_test)
+
+results = pd.DataFrame({
+    "Actual Performance": y_test.to_numpy(),
+    "Predicted Performance": y_pred
+})
+
+display(results.head(10))
+
+accuracy = accuracy_score(y_test, y_pred)
+
+print(f"Decision Tree Accuracy: {accuracy * 100:.2f}%")
+
+print("Classification Report:")
+print(classification_report(y_test, y_pred, zero_division=0))
+
+labels = decision_tree_model.named_steps["classifier"].classes_
+
+cm = confusion_matrix(y_test, y_pred, labels=labels)
+display_labels = [str(label) for label in labels]
+
+disp = ConfusionMatrixDisplay(
+    confusion_matrix=cm,
+    display_labels=display_labels
+)
+
+fig, ax = plt.subplots(figsize=(8, 6))
+disp.plot(cmap="Blues", values_format="d", ax=ax, xticks_rotation=45)
+plt.title("Decision Tree – Confusion Matrix")
+plt.tight_layout()
+plt.show()
+
+trained_tree = decision_tree_model.named_steps["classifier"]
+feature_names_after_encoding = (
+    decision_tree_model.named_steps["preprocessor"].get_feature_names_out()
+)
+
+plt.figure(figsize=(24, 12))
+plot_tree(
+    trained_tree,
+    feature_names=feature_names_after_encoding,
+    class_names=[str(c) for c in trained_tree.classes_],
+    filled=True,
+    rounded=True,
+    max_depth=3,
+    fontsize=8
+)
+plt.title("Decision Tree Visualization (first 3 levels)")
+plt.show()
+
+sample_student = X_test.iloc[[0]]
+sample_prediction = decision_tree_model.predict(sample_student)
+
+print("Sample student input:")
+display(sample_student)
+
+print("Predicted performance:", sample_prediction[0])
+print("Actual performance:", y_test.iloc[0])
